@@ -10,7 +10,8 @@ backend/    Spring Boot 3.5 + MyBatis + Oracle (Gradle)
 ## 기능
 
 - 보드 1개 고정(`BOARD_SEQ=1`), 컬럼 추가·이름 변경·삭제, 카드 추가·수정·삭제, 카드 드래그 이동(컬럼 간/컬럼 내)
-- 카드 검색(제목·설명)과 "마감 지남만" 필터(완료 컬럼 제외). 필터 중에는 접지 않고 모두 보여주며 드래그는 잠긴다.
+- 카드 검색(제목·설명)과 "마감 지남만" 필터(완료 컬럼 제외). 필터 중에는 접지 않고 모두 보여주며 카드·컬럼 드래그는 잠긴다.
+- 컬럼 순서는 제목 영역을 드래그해 바꾼다. 카드와 같은 `POSITION` 규칙(중간값, 간격이 1 미만이면 재정렬)을 쓴다.
 - 상태(진행사항)는 컬럼에만 있다. 공통코드 `STATUS000`(할 일/진행 중/완료/보류)이고, 완료 판단은 컬럼 제목이 아니라 `STATUS_CD='STATUS003'`이다.
 - 카드 순서는 `POSITION`(1000 간격, 끼울 때 중간값). 이동 시 카드 1건만 UPDATE하고, 앞뒤 간격이 1 미만이면 서버가 컬럼을 1000, 2000… 으로 재정렬한다. 동점이면 기존 카드가 앞, 이동한 카드가 뒤.
 - 컬럼 삭제 규칙: 카드가 있으면 불가, 보드의 마지막 완료 컬럼은 불가(둘 다 해당하면 후자 문구). 서버와 프론트 모두 검사한다.
@@ -95,6 +96,7 @@ VITE_USE_MOCK=false
 | GET | `/api/boards/{id}` | | 보드 + 컬럼 + 카드 |
 | POST | `/api/boards/{id}/columns` | `{title, statusCode}` | 컬럼 추가(맨 끝). `statusCode`는 `STATUS000`의 사용 중 값만 |
 | PATCH | `/api/columns/{id}` | `{title}` | 컬럼 이름 변경(상태·순서 유지) |
+| PATCH | `/api/columns/{id}/move` | `{position}` | 컬럼 순서 이동 + 필요 시 재정렬 |
 | DELETE | `/api/columns/{id}` | | 컬럼 삭제(카드 있음/마지막 완료 컬럼이면 400) |
 | POST | `/api/columns/{id}/cards` | `{title, description, columnId, dueDate}` | 카드 추가(맨 끝). 경로 id와 본문 `columnId`가 다르면 400 |
 | PATCH | `/api/cards/{id}` | `{title, description, columnId, dueDate}` | 카드 수정. 컬럼이 바뀌면 대상 컬럼 맨 끝으로 |

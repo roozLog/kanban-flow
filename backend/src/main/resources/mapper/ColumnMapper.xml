@@ -35,6 +35,34 @@
         UPDATE TG_BOARD_COLUMN SET COLUMN_TITLE = #{title}, UPD_DATE = SYSDATE WHERE COLUMN_SEQ = #{columnId}
     </update>
 
+    <select id="selectBoardId" resultType="long">
+        SELECT BOARD_SEQ FROM TG_BOARD_COLUMN WHERE COLUMN_SEQ = #{columnId}
+    </select>
+
+    <update id="updateColumnPosition">
+        UPDATE TG_BOARD_COLUMN SET POSITION = #{position}, UPD_DATE = SYSDATE WHERE COLUMN_SEQ = #{columnId}
+    </update>
+
+    <select id="selectColumnPositions" resultType="com.kanbanflow.dto.CardPositionRow">
+        SELECT COLUMN_SEQ AS id, POSITION AS position
+          FROM TG_BOARD_COLUMN
+         WHERE BOARD_SEQ = #{boardId}
+         ORDER BY POSITION, CASE WHEN COLUMN_SEQ = #{movedColumnId} THEN 1 ELSE 0 END, COLUMN_SEQ
+    </select>
+
+    <update id="rebalanceColumns">
+        MERGE INTO TG_BOARD_COLUMN t
+        USING (SELECT COLUMN_SEQ,
+                      ROW_NUMBER() OVER (ORDER BY POSITION,
+                                                  CASE WHEN COLUMN_SEQ = #{movedColumnId} THEN 1 ELSE 0 END,
+                                                  COLUMN_SEQ) * 1000 AS NEW_POS
+                 FROM TG_BOARD_COLUMN
+                WHERE BOARD_SEQ = #{boardId}) s
+           ON (t.COLUMN_SEQ = s.COLUMN_SEQ)
+         WHEN MATCHED THEN UPDATE SET t.POSITION = s.NEW_POS
+              WHERE t.POSITION &lt;&gt; s.NEW_POS
+    </update>
+
     <delete id="deleteColumn">
         DELETE FROM TG_BOARD_COLUMN WHERE COLUMN_SEQ = #{columnId}
     </delete>

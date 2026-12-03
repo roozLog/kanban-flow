@@ -61,7 +61,7 @@ export default function App() {
 
       {board && (
         <div className="filter-bar" role="search">
-          {isFiltering(filter) && <span className="filter-bar__hint">필터 중에는 카드를 드래그할 수 없어요.</span>}
+          {isFiltering(filter) && <span className="filter-bar__hint">필터 중에는 드래그할 수 없어요.</span>}
           <input
             type="search"
             className="input filter-bar__search"

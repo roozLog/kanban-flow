@@ -7,13 +7,14 @@ import {
   closestCorners,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import type { Board as BoardType, Card, Column as ColumnType } from '../types/board';
 import { COLLAPSED_CARD_LIMIT, DONE_STATUS } from '../constants';
-import { useDeleteColumn, useMoveCard } from '../hooks/useBoard';
+import { useDeleteColumn, useMoveCard, useMoveColumn } from '../hooks/useBoard';
 import { getColumnDeleteBlockReason } from '../utils/columnDelete';
 import type { CardFilter } from '../utils/filter';
 import { calcPosition } from '../utils/position';
@@ -32,6 +33,15 @@ interface BoardProps {
 }
 
 const parseId = (id: string | number) => Number(String(id).split('-')[1]);
+const isColumnId = (id: string | number) => String(id).startsWith('col-');
+
+// 컬럼을 끄는 중에는 카드는 무시하고 컬럼끼리만 비교한다
+const collisionDetection: CollisionDetection = (args) =>
+  closestCorners(
+    isColumnId(args.active.id)
+      ? { ...args, droppableContainers: args.droppableContainers.filter((c) => isColumnId(c.id)) }
+      : args,
+  );
 
 export function Board({
   board,
@@ -43,7 +53,9 @@ export function Board({
   onExpandColumn,
 }: BoardProps) {
   const [activeCard, setActiveCard] = useState<Card | null>(null);
+  const [activeColumn, setActiveColumn] = useState<ColumnType | null>(null);
   const moveCard = useMoveCard();
+  const moveColumn = useMoveColumn();
   const deleteColumn = useDeleteColumn();
   const [renaming, setRenaming] = useState<ColumnType | null>(null);
 
@@ -55,13 +67,33 @@ export function Board({
 
   const allCards = board.columns.flatMap((c) => c.cards);
 
+  const handleDragCancel = () => {
+    setActiveCard(null);
+    setActiveColumn(null);
+  };
+
+  const handleColumnDragEnd = (columnId: number, overColumnId: number) => {
+    const from = board.columns.findIndex((c) => c.id === columnId);
+    const to = board.columns.findIndex((c) => c.id === overColumnId);
+    if (from < 0 || to < 0 || from === to) return;
+    // 옮기는 컬럼을 뺀 목록의 to 자리에 끼운다
+    const rest = board.columns.filter((c) => c.id !== columnId);
+    const position = calcPosition(rest[to - 1]?.position, rest[to]?.position);
+    moveColumn.mutate({ columnId, position }, { onError: (error) => window.alert(error.message) });
+  };
+
   const handleDragStart = ({ active }: DragStartEvent) => {
+    if (isColumnId(active.id)) {
+      setActiveColumn(board.columns.find((c) => c.id === parseId(active.id)) ?? null);
+      return;
+    }
     setActiveCard(allCards.find((c) => c.id === parseId(active.id)) ?? null);
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    setActiveCard(null);
+    handleDragCancel();
     if (!over) return;
+    if (isColumnId(active.id)) return handleColumnDragEnd(parseId(active.id), parseId(over.id));
 
     const cardId = parseId(active.id);
     const fromColumn = board.columns.find((c) => c.cards.some((card) => card.id === cardId));
@@ -112,32 +144,41 @@ export function Board({
     <>
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={collisionDetection}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        onDragCancel={() => setActiveCard(null)}
+        onDragCancel={handleDragCancel}
       >
         <main className="board">
-          {board.columns.map((column) => (
-            <Column
-              key={column.id}
-              column={column}
-              filter={filter}
-              isDone={column.statusCode === DONE_STATUS}
-              expanded={expandedColumns.has(column.id)}
-              onOpenCard={onOpenCard}
-              onAddCard={onAddCard}
-              onToggleExpand={onToggleColumn}
-              onRenameColumn={setRenaming}
-              onDeleteColumn={handleDeleteColumn}
-            />
-          ))}
+          <SortableContext items={board.columns.map((c) => `col-${c.id}`)} strategy={rectSortingStrategy}>
+            {board.columns.map((column) => (
+              <Column
+                key={column.id}
+                column={column}
+                filter={filter}
+                isDone={column.statusCode === DONE_STATUS}
+                expanded={expandedColumns.has(column.id)}
+                onOpenCard={onOpenCard}
+                onAddCard={onAddCard}
+                onToggleExpand={onToggleColumn}
+                onRenameColumn={setRenaming}
+                onDeleteColumn={handleDeleteColumn}
+              />
+            ))}
+          </SortableContext>
         </main>
 
         <DragOverlay dropAnimation={null}>
           {activeCard ? (
             <div className="card card--overlay">
               <CardView card={activeCard} overlay />
+            </div>
+          ) : activeColumn ? (
+            <div className="column column--overlay">
+              <div className="column__head">
+                <h2 className="column__title">{activeColumn.title}</h2>
+                <span className="column__count">{activeColumn.cards.length}</span>
+              </div>
             </div>
           ) : null}
         </DragOverlay>

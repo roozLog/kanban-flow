@@ -1,5 +1,5 @@
-import { useDroppable } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { COLLAPSED_CARD_LIMIT } from '../constants';
 import type { Card, Column as ColumnType } from '../types/board';
 import { SortableCard } from './Card';
@@ -30,11 +30,13 @@ export function Column({
   onDeleteColumn,
   onToggleExpand,
 }: ColumnProps) {
-  // 비어 있는 컬럼에도 카드를 놓을 수 있도록 컬럼 자체를 드롭 영역으로 등록
-  const { setNodeRef, isOver } = useDroppable({ id: `col-${column.id}` });
-
   // 필터 중에는 일치하는 카드를 접지 않고 모두 보여주고, 헤더는 "일치/전체"로 표시한다
   const filtering = isFiltering(filter);
+
+  // 컬럼은 제목 영역을 잡아 끈다. 드롭 영역이기도 해서 비어 있는 컬럼에도 카드를 놓을 수 있다.
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isOver, active } =
+    useSortable({ id: `col-${column.id}`, disabled: { draggable: filtering, droppable: false } });
+  const cardOver = isOver && String(active?.id).startsWith('card-');
   const matched = filtering ? column.cards.filter((c) => matchesFilter(c, isDone, filter)) : column.cards;
 
   // 카드가 한도보다 많을 때만 접기/펼치기가 의미가 있다
@@ -45,16 +47,25 @@ export function Column({
   return (
     <section
       ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       aria-label={column.title}
-      className={`column${isOver ? ' column--over' : ''}`}
+      className={`column${cardOver ? ' column--over' : ''}${isDragging ? ' column--placeholder' : ''}`}
     >
       <div className="column__head">
-        <h2 className="column__title" title={column.title}>
-          {column.title}
-        </h2>
-        <span className="column__count">
-          {filtering ? `${matched.length}/${column.cards.length}` : column.cards.length}
-        </span>
+        <div
+          ref={setActivatorNodeRef}
+          className={`column__handle${filtering ? '' : ' column__handle--draggable'}`}
+          {...attributes}
+          {...listeners}
+          aria-label={`${column.title} 컬럼 순서 이동`}
+        >
+          <h2 className="column__title" title={column.title}>
+            {column.title}
+          </h2>
+          <span className="column__count">
+            {filtering ? `${matched.length}/${column.cards.length}` : column.cards.length}
+          </span>
+        </div>
         <div className="column__actions">
           <button
             type="button"

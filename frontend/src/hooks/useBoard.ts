@@ -44,6 +44,36 @@ export const useUpdateCard = () =>
 
 export const useDeleteCard = () => useBoardMutation((cardId: number) => boardApi.deleteCard(cardId));
 
+/** 컬럼 순서 이동: 카드 이동과 같은 낙관적 업데이트 */
+export function useMoveColumn() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ columnId, position }: { columnId: number; position: number }) =>
+      boardApi.moveColumn(columnId, position),
+
+    onMutate: async ({ columnId, position }) => {
+      await queryClient.cancelQueries({ queryKey: BOARD_KEY });
+      const previous = queryClient.getQueryData<Board>(BOARD_KEY);
+      queryClient.setQueryData<Board>(BOARD_KEY, (board) =>
+        board && {
+          ...board,
+          columns: board.columns
+            .map((c) => (c.id === columnId ? { ...c, position } : c))
+            .sort((a, b) => a.position - b.position),
+        },
+      );
+      return { previous };
+    },
+
+    onError: (_error, _input, context) => {
+      if (context?.previous) queryClient.setQueryData(BOARD_KEY, context.previous);
+    },
+
+    onSettled: () => queryClient.invalidateQueries({ queryKey: BOARD_KEY }),
+  });
+}
+
 /**
  * 카드 이동: 낙관적 업데이트.
  * 1) 요청 전에 캐시를 먼저 바꿔 화면을 즉시 갱신하고

@@ -1,6 +1,7 @@
 package com.kanbanflow.controller;
 
 import com.kanbanflow.dto.BoardResponse;
+import com.kanbanflow.dto.ColumnMoveRequest;
 import com.kanbanflow.dto.ColumnRenameRequest;
 import com.kanbanflow.service.BoardService;
 import com.kanbanflow.service.ColumnService;
@@ -25,6 +26,11 @@ public class ColumnController {
     @PatchMapping("/api/columns/{columnId}")
     public BoardResponse rename(@PathVariable long columnId, @RequestBody ColumnRenameRequest req) {
         return boardService.getBoard(columnService.rename(columnId, req.title()));
+    }
+
+    @PatchMapping("/api/columns/{columnId}/move")
+    public BoardResponse move(@PathVariable long columnId, @RequestBody ColumnMoveRequest req) {
+        return boardService.getBoard(columnService.move(columnId, req.position()));
     }
 
     @DeleteMapping("/api/columns/{columnId}")

@@ -1,11 +1,13 @@
 package com.kanbanflow.service;
 
+import com.kanbanflow.dto.CardPositionRow;
 import com.kanbanflow.dto.CodeResponse;
 import com.kanbanflow.dto.ColumnRequest;
 import com.kanbanflow.exception.BadRequestException;
 import com.kanbanflow.exception.NotFoundException;
 import com.kanbanflow.mapper.CodeMapper;
 import com.kanbanflow.mapper.ColumnMapper;
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +55,33 @@ public class ColumnService {
         return boardId;
     }
 
+    /** 컬럼 순서 이동. 카드와 같은 규칙으로, 이웃과 간격이 1 미만이면 보드의 컬럼을 재정렬한다. */
+    @Transactional
+    public long move(long columnId, BigDecimal position) {
+        if (position == null) {
+            throw new BadRequestException("position은 필수입니다.");
+        }
+        long boardId = lockBoardThenColumn(columnId);
+        columnMapper.updateColumnPosition(columnId, position);
+        List<CardPositionRow> ordered = columnMapper.selectColumnPositions(boardId, columnId);
+        if (PositionPolicy.needsRebalance(ordered, columnId)) {
+            columnMapper.rebalanceColumns(boardId, columnId);
+        }
+        return boardId;
+    }
+
+    /** 잠금 순서는 보드 행 → 컬럼 행. 순서 재정렬이 다른 컬럼 행도 갱신하므로 이 순서를 지켜야 데드락이 없다. */
+    private long lockBoardThenColumn(long columnId) {
+        Long boardId = columnMapper.selectBoardId(columnId);
+        if (boardId != null) {
+            columnMapper.lockBoard(boardId);
+        }
+        if (boardId == null || columnMapper.lockColumn(columnId) == null) {
+            throw new NotFoundException("컬럼을 찾을 수 없습니다. id=" + columnId);
+        }
+        return boardId;
+    }
+
     private static void validateTitle(String title) {
         if (title == null || title.isBlank()) {
             throw new BadRequestException("컬럼 이름은 필수입니다.");
@@ -64,7 +93,7 @@ public class ColumnService {
 
     /**
      * 컬럼 삭제. 검사와 삭제는 한 트랜잭션.
-     * 잠금 순서: 컬럼 행 → 보드 행.
+     * 잠금 순서: 보드 행 → 컬럼 행.
      * - 컬럼 행 잠금: 같은 컬럼으로의 카드 추가/이동(CardService도 컬럼 행을 잠금)과 직렬화되어,
      *   검사 후 카드가 끼어드는 것을 막는다.
      * - 보드 행 잠금: 같은 보드의 다른 완료 컬럼 삭제와 직렬화되어, 두 요청이 동시에
@@ -73,11 +102,7 @@ public class ColumnService {
      */
     @Transactional
     public long delete(long columnId) {
-        Long boardId = columnMapper.lockColumn(columnId);
-        if (boardId == null) {
-            throw new NotFoundException("컬럼을 찾을 수 없습니다. id=" + columnId);
-        }
-        columnMapper.lockBoard(boardId);
+        long boardId = lockBoardThenColumn(columnId);
 
         if (DONE_STATUS.equals(columnMapper.selectStatusCode(columnId))
                 && columnMapper.countColumnsByStatus(boardId, DONE_STATUS) <= 1) {

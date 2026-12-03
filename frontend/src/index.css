@@ -281,6 +281,30 @@ button {
   padding: 2px 4px 4px;
 }
 
+/* 컬럼 순서를 바꿀 때 잡는 영역 (제목 + 개수) */
+.column__handle {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.column__handle--draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.column--placeholder {
+  opacity: 0.35;
+}
+
+.column--overlay {
+  box-shadow: 0 12px 24px rgba(27, 27, 26, 0.18);
+  cursor: grabbing;
+}
+
 /* 제목이 길면 한 줄 말줄임. 아이콘 버튼은 밀리지 않는다. */
 .column__title {
   min-width: 0;

@@ -1,6 +1,8 @@
 package com.kanbanflow.mapper;
 
+import com.kanbanflow.dto.CardPositionRow;
 import java.math.BigDecimal;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -26,6 +28,17 @@ public interface ColumnMapper {
     int countCards(@Param("columnId") long columnId);
 
     int updateColumnTitle(@Param("columnId") long columnId, @Param("title") String title);
+
+    /** 잠금 없이 소속 보드를 조회한다. 컬럼이 없으면 null. */
+    Long selectBoardId(@Param("columnId") long columnId);
+
+    int updateColumnPosition(@Param("columnId") long columnId, @Param("position") BigDecimal position);
+
+    /** (id, position) 목록. 동점이면 이동한 컬럼이 뒤. */
+    List<CardPositionRow> selectColumnPositions(@Param("boardId") long boardId,
+                                                @Param("movedColumnId") long movedColumnId);
+
+    int rebalanceColumns(@Param("boardId") long boardId, @Param("movedColumnId") long movedColumnId);
 
     int deleteColumn(@Param("columnId") long columnId);
 }

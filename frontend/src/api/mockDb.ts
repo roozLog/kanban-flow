@@ -109,6 +109,15 @@ export const mockApi = {
     return wait(db);
   },
 
+  moveColumn: (columnId: number, position: number) => {
+    findColumn(columnId).position = position;
+    db.columns.sort((a, b) => a.position - b.position);
+    if (db.columns.slice(1).some((c, i) => c.position - db.columns[i].position < 1)) {
+      db.columns.forEach((c, i) => (c.position = (i + 1) * 1000));
+    }
+    return wait(db);
+  },
+
   deleteColumn: (columnId: number) => {
     const column = findColumn(columnId);
     const reason = getColumnDeleteBlockReason(db, column);
