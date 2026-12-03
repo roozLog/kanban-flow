@@ -25,11 +25,11 @@ backend/    Spring Boot 3.5 + MyBatis + Oracle (Gradle)
 
 ### DB
 
-이 저장소에는 **DDL이 없다.** 아래 테이블이 이미 만들어져 있어야 한다.
+빈 스키마에서 `backend/sql/schema.sql`을 먼저 직접 실행한다. 아래 객체와 공통코드를 만든다.
 
-- `TG_BOARD`, `TG_BOARD_COLUMN`, `TG_CARD`, `TG_CODE`
+- 테이블 `TG_BOARD`, `TG_BOARD_COLUMN`, `TG_CARD`, `TG_CODE`와 인덱스 `IX_TG_CARD_COLUMN`
 - 시퀀스 `TG_BOARD_SEQ`, `TG_BOARD_COLUMN_SEQ`, `TG_CARD_SEQ`
-- `TG_CODE`에 그룹 `STATUS000` (`STATUS001` 할 일, `STATUS002` 진행 중, `STATUS003` 완료, `STATUS004` 보류)
+- `TG_CODE`의 그룹 `STATUS000` (`STATUS001` 할 일, `STATUS002` 진행 중, `STATUS003` 완료, `STATUS004` 보류)
 
 확인용 시드는 `backend/sql/seed.sql`이다. **자동 실행되지 않으니 직접 실행한다.**(보드를 `BOARD_SEQ=1`로 넣으므로 `TG_BOARD_SEQ`가 처음 상태여야 한다. 파일 상단 주석 참고)
 
