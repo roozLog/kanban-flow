@@ -15,6 +15,7 @@ import type { Board as BoardType, Card, Column as ColumnType } from '../types/bo
 import { COLLAPSED_CARD_LIMIT, DONE_STATUS } from '../constants';
 import { useDeleteColumn, useMoveCard } from '../hooks/useBoard';
 import { getColumnDeleteBlockReason } from '../utils/columnDelete';
+import type { CardFilter } from '../utils/filter';
 import { calcPosition } from '../utils/position';
 import { CardView } from './Card';
 import { Column } from './Column';
@@ -22,6 +23,7 @@ import { RenameColumnModal } from './RenameColumnModal';
 
 interface BoardProps {
   board: BoardType;
+  filter: CardFilter;
   onOpenCard: (card: Card) => void;
   onAddCard: (columnId: number) => void;
   expandedColumns: ReadonlySet<number>;
@@ -33,6 +35,7 @@ const parseId = (id: string | number) => Number(String(id).split('-')[1]);
 
 export function Board({
   board,
+  filter,
   onOpenCard,
   onAddCard,
   expandedColumns,
@@ -119,6 +122,7 @@ export function Board({
             <Column
               key={column.id}
               column={column}
+              filter={filter}
               isDone={column.statusCode === DONE_STATUS}
               expanded={expandedColumns.has(column.id)}
               onOpenCard={onOpenCard}

@@ -5,9 +5,11 @@ import type { Card, Column as ColumnType } from '../types/board';
 import { SortableCard } from './Card';
 import { ColumnMenu } from './ColumnMenu';
 import { PlusIcon } from './Icons';
+import { isFiltering, matchesFilter, type CardFilter } from '../utils/filter';
 
 interface ColumnProps {
   column: ColumnType;
+  filter: CardFilter;
   isDone: boolean;
   expanded: boolean;
   onOpenCard: (card: Card) => void;
@@ -19,6 +21,7 @@ interface ColumnProps {
 
 export function Column({
   column,
+  filter,
   isDone,
   expanded,
   onOpenCard,
@@ -30,10 +33,14 @@ export function Column({
   // 비어 있는 컬럼에도 카드를 놓을 수 있도록 컬럼 자체를 드롭 영역으로 등록
   const { setNodeRef, isOver } = useDroppable({ id: `col-${column.id}` });
 
-  // 카드가 한도보다 많을 때만 접기/펼치기가 의미가 있다 (헤더의 개수는 항상 전체 카드 수)
-  const collapsible = column.cards.length > COLLAPSED_CARD_LIMIT;
-  const visibleCards = collapsible && !expanded ? column.cards.slice(0, COLLAPSED_CARD_LIMIT) : column.cards;
-  const hiddenCount = column.cards.length - visibleCards.length;
+  // 필터 중에는 일치하는 카드를 접지 않고 모두 보여주고, 헤더는 "일치/전체"로 표시한다
+  const filtering = isFiltering(filter);
+  const matched = filtering ? column.cards.filter((c) => matchesFilter(c, isDone, filter)) : column.cards;
+
+  // 카드가 한도보다 많을 때만 접기/펼치기가 의미가 있다
+  const collapsible = !filtering && column.cards.length > COLLAPSED_CARD_LIMIT;
+  const visibleCards = collapsible && !expanded ? matched.slice(0, COLLAPSED_CARD_LIMIT) : matched;
+  const hiddenCount = matched.length - visibleCards.length;
 
   return (
     <section
@@ -45,7 +52,9 @@ export function Column({
         <h2 className="column__title" title={column.title}>
           {column.title}
         </h2>
-        <span className="column__count">{column.cards.length}</span>
+        <span className="column__count">
+          {filtering ? `${matched.length}/${column.cards.length}` : column.cards.length}
+        </span>
         <div className="column__actions">
           <button
             type="button"
@@ -71,10 +80,18 @@ export function Column({
       >
         <div className="column__cards" role="list">
           {visibleCards.map((card) => (
-            <SortableCard key={card.id} card={card} done={isDone} onOpen={onOpenCard} />
+            <SortableCard
+              key={card.id}
+              card={card}
+              done={isDone}
+              dragDisabled={filtering}
+              onOpen={onOpenCard}
+            />
           ))}
         </div>
       </SortableContext>
+
+      {filtering && matched.length === 0 && <p className="column__empty">일치하는 카드 없음</p>}
 
       {collapsible && (
         <button

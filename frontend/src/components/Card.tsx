@@ -45,12 +45,13 @@ export function CardView({ card, done, overlay, onOpen }: CardViewProps) {
 interface SortableCardProps {
   card: CardType;
   done: boolean;
+  dragDisabled: boolean;
   onOpen: (card: CardType) => void;
 }
 
-export function SortableCard({ card, done, onOpen }: SortableCardProps) {
+export function SortableCard({ card, done, dragDisabled, onOpen }: SortableCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: `card-${card.id}` });
+    useSortable({ id: `card-${card.id}`, disabled: dragDisabled });
 
   return (
     <article

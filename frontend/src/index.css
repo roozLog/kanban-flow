@@ -207,6 +207,45 @@ button {
   color: var(--danger);
 }
 
+/* ---------- 검색·필터 ---------- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 32px 0;
+}
+
+.filter-bar .filter-bar__search {
+  width: 220px;
+  max-width: 100%;
+}
+
+/* 헤더의 "새 카드" 버튼과 같은 크기 (높이는 .btn 공통) */
+.app-header .btn--primary,
+.filter-bar__reset {
+  width: 101px;
+  justify-content: center;
+}
+
+.filter-bar__toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.filter-bar__hint,
+.column__empty {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.column__empty {
+  margin: 0;
+  text-align: center;
+}
+
 /* ---------- 보드 ---------- */
 /* 폭이 부족하면 컬럼이 아래 줄로 내려간다 (순서: 왼쪽→오른쪽, 위→아래).
    align-items: flex-start 라서 컬럼 높이는 각자 내용만큼만 차지하고 같은 줄끼리 맞추지 않는다. */
@@ -531,6 +570,7 @@ button {
 
 @media (max-width: 640px) {
   .app-header,
+  .filter-bar,
   .board {
     padding-left: 16px;
     padding-right: 16px;
