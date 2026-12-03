@@ -28,6 +28,11 @@ function useBoardMutation<TVars>(mutationFn: (vars: TVars) => Promise<Board>) {
 
 export const useAddColumn = () => useBoardMutation((input: ColumnInput) => boardApi.addColumn(input));
 
+export const useRenameColumn = () =>
+  useBoardMutation(({ columnId, title }: { columnId: number; title: string }) =>
+    boardApi.renameColumn(columnId, title),
+  );
+
 export const useDeleteColumn = () => useBoardMutation((columnId: number) => boardApi.deleteColumn(columnId));
 
 export const useCreateCard =() => useBoardMutation((input: CardInput) => boardApi.createCard(input));

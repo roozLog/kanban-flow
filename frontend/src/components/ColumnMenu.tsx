@@ -3,11 +3,12 @@ import { MoreIcon, TrashIcon } from './Icons';
 
 interface ColumnMenuProps {
   columnTitle: string;
+  onRename: () => void;
   onDelete: () => void;
 }
 
-/** 컬럼 헤더의 더보기(⋯) 메뉴. 지금은 "컬럼 삭제" 한 항목만 있다. */
-export function ColumnMenu({ columnTitle, onDelete }: ColumnMenuProps) {
+/** 컬럼 헤더의 더보기(⋯) 메뉴. 항목: 이름 변경, 컬럼 삭제. */
+export function ColumnMenu({ columnTitle, onRename, onDelete }: ColumnMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const itemRef = useRef<HTMLButtonElement>(null);
@@ -54,6 +55,17 @@ export function ColumnMenu({ columnTitle, onDelete }: ColumnMenuProps) {
           <button
             type="button"
             ref={itemRef}
+            role="menuitem"
+            className="column-menu__item"
+            onClick={() => {
+              setOpen(false);
+              onRename();
+            }}
+          >
+            이름 변경
+          </button>
+          <button
+            type="button"
             role="menuitem"
             className="column-menu__item column-menu__item--danger"
             onClick={() => {

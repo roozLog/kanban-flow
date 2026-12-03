@@ -29,12 +29,7 @@ public class ColumnService {
 
     @Transactional
     public long create(long boardId, ColumnRequest req) {
-        if (req.title() == null || req.title().isBlank()) {
-            throw new BadRequestException("컬럼 이름은 필수입니다.");
-        }
-        if (req.title().codePointCount(0, req.title().length()) > TITLE_MAX) {
-            throw new BadRequestException("컬럼 이름은 " + TITLE_MAX + "자 이하여야 합니다.");
-        }
+        validateTitle(req.title());
         if (req.statusCode() == null || codeMapper.countActive(STATUS_GROUP, req.statusCode()) == 0) {
             throw new BadRequestException("사용할 수 없는 상태 코드입니다: " + req.statusCode());
         }
@@ -44,6 +39,27 @@ public class ColumnService {
         columnMapper.insertColumn(boardId, req.title().trim(), req.statusCode(),
                 columnMapper.selectNextColumnPosition(boardId));
         return boardId;
+    }
+
+    /** 컬럼 이름만 바꾼다. 상태 코드와 순서는 그대로다. */
+    @Transactional
+    public long rename(long columnId, String title) {
+        validateTitle(title);
+        Long boardId = columnMapper.lockColumn(columnId);
+        if (boardId == null) {
+            throw new NotFoundException("컬럼을 찾을 수 없습니다. id=" + columnId);
+        }
+        columnMapper.updateColumnTitle(columnId, title.trim());
+        return boardId;
+    }
+
+    private static void validateTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new BadRequestException("컬럼 이름은 필수입니다.");
+        }
+        if (title.codePointCount(0, title.length()) > TITLE_MAX) {
+            throw new BadRequestException("컬럼 이름은 " + TITLE_MAX + "자 이하여야 합니다.");
+        }
     }
 
     /**

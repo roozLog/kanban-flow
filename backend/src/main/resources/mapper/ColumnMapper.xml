@@ -31,6 +31,10 @@
         SELECT COUNT(*) FROM TG_CARD WHERE COLUMN_SEQ = #{columnId}
     </select>
 
+    <update id="updateColumnTitle">
+        UPDATE TG_BOARD_COLUMN SET COLUMN_TITLE = #{title}, UPD_DATE = SYSDATE WHERE COLUMN_SEQ = #{columnId}
+    </update>
+
     <delete id="deleteColumn">
         DELETE FROM TG_BOARD_COLUMN WHERE COLUMN_SEQ = #{columnId}
     </delete>

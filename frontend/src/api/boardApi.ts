@@ -35,6 +35,9 @@ const realApi = {
   addColumn: (input: ColumnInput) =>
     http<Board>(`/api/boards/${BOARD_ID}/columns`, { method: 'POST', body: JSON.stringify(input) }),
 
+  renameColumn: (columnId: number, title: string) =>
+    http<Board>(`/api/columns/${columnId}`, { method: 'PATCH', body: JSON.stringify({ title }) }),
+
   deleteColumn: (columnId: number) => http<Board>(`/api/columns/${columnId}`, { method: 'DELETE' }),
 
   createCard: (input: CardInput) =>

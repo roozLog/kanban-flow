@@ -104,6 +104,11 @@ export const mockApi = {
     return wait(db);
   },
 
+  renameColumn: (columnId: number, title: string) => {
+    findColumn(columnId).title = title;
+    return wait(db);
+  },
+
   deleteColumn: (columnId: number) => {
     const column = findColumn(columnId);
     const reason = getColumnDeleteBlockReason(db, column);

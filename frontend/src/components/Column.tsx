@@ -12,6 +12,7 @@ interface ColumnProps {
   expanded: boolean;
   onOpenCard: (card: Card) => void;
   onAddCard: (columnId: number) => void;
+  onRenameColumn: (column: ColumnType) => void;
   onDeleteColumn: (column: ColumnType) => void;
   onToggleExpand: (columnId: number) => void;
 }
@@ -22,6 +23,7 @@ export function Column({
   expanded,
   onOpenCard,
   onAddCard,
+  onRenameColumn,
   onDeleteColumn,
   onToggleExpand,
 }: ColumnProps) {
@@ -54,7 +56,11 @@ export function Column({
           >
             <PlusIcon />
           </button>
-          <ColumnMenu columnTitle={column.title} onDelete={() => onDeleteColumn(column)} />
+          <ColumnMenu
+            columnTitle={column.title}
+            onRename={() => onRenameColumn(column)}
+            onDelete={() => onDeleteColumn(column)}
+          />
         </div>
       </div>
 

@@ -9,7 +9,7 @@ backend/    Spring Boot 3.5 + MyBatis + Oracle (Gradle)
 
 ## 기능
 
-- 보드 1개 고정(`BOARD_SEQ=1`), 컬럼/카드 추가·수정·삭제, 카드 드래그 이동(컬럼 간/컬럼 내)
+- 보드 1개 고정(`BOARD_SEQ=1`), 컬럼 추가·이름 변경·삭제, 카드 추가·수정·삭제, 카드 드래그 이동(컬럼 간/컬럼 내)
 - 상태(진행사항)는 컬럼에만 있다. 공통코드 `STATUS000`(할 일/진행 중/완료/보류)이고, 완료 판단은 컬럼 제목이 아니라 `STATUS_CD='STATUS003'`이다.
 - 카드 순서는 `POSITION`(1000 간격, 끼울 때 중간값). 이동 시 카드 1건만 UPDATE하고, 앞뒤 간격이 1 미만이면 서버가 컬럼을 1000, 2000… 으로 재정렬한다. 동점이면 기존 카드가 앞, 이동한 카드가 뒤.
 - 컬럼 삭제 규칙: 카드가 있으면 불가, 보드의 마지막 완료 컬럼은 불가(둘 다 해당하면 후자 문구). 서버와 프론트 모두 검사한다.
@@ -93,6 +93,7 @@ VITE_USE_MOCK=false
 | --- | --- | --- | --- |
 | GET | `/api/boards/{id}` | | 보드 + 컬럼 + 카드 |
 | POST | `/api/boards/{id}/columns` | `{title, statusCode}` | 컬럼 추가(맨 끝). `statusCode`는 `STATUS000`의 사용 중 값만 |
+| PATCH | `/api/columns/{id}` | `{title}` | 컬럼 이름 변경(상태·순서 유지) |
 | DELETE | `/api/columns/{id}` | | 컬럼 삭제(카드 있음/마지막 완료 컬럼이면 400) |
 | POST | `/api/columns/{id}/cards` | `{title, description, columnId, dueDate}` | 카드 추가(맨 끝). 경로 id와 본문 `columnId`가 다르면 400 |
 | PATCH | `/api/cards/{id}` | `{title, description, columnId, dueDate}` | 카드 수정. 컬럼이 바뀌면 대상 컬럼 맨 끝으로 |
@@ -104,4 +105,4 @@ VITE_USE_MOCK=false
 ## 알려 둘 점
 
 - 한글 입력: DB 컬럼이 BYTE 기준이라 한글만 쓰면 제목은 약 66자, 설명은 약 666자에서 `ORA-12899`가 난다. 서버가 400(`VALIDATION_ERROR`)으로 바꿔 응답한다. 서버 검증 자체는 글자 수 기준(제목 200자, 설명 2000자, 컬럼 이름 100자)이다.
-- 1차 범위 밖: 컬럼 이름 변경, 다중 보드, 로그인/회원, 실시간 협업.
+- 1차 범위 밖: 다중 보드, 로그인/회원, 실시간 협업.

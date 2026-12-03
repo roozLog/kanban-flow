@@ -18,6 +18,7 @@ import { getColumnDeleteBlockReason } from '../utils/columnDelete';
 import { calcPosition } from '../utils/position';
 import { CardView } from './Card';
 import { Column } from './Column';
+import { RenameColumnModal } from './RenameColumnModal';
 
 interface BoardProps {
   board: BoardType;
@@ -41,6 +42,7 @@ export function Board({
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const moveCard = useMoveCard();
   const deleteColumn = useDeleteColumn();
+  const [renaming, setRenaming] = useState<ColumnType | null>(null);
 
   const sensors = useSensors(
     // 5px 이상 움직여야 드래그로 인식 -> 그냥 클릭(카드 열기)과 구분
@@ -104,35 +106,40 @@ export function Board({
   };
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-      onDragCancel={() => setActiveCard(null)}
-    >
-      <main className="board">
-        {board.columns.map((column) => (
-          <Column
-            key={column.id}
-            column={column}
-            isDone={column.statusCode === DONE_STATUS}
-            expanded={expandedColumns.has(column.id)}
-            onOpenCard={onOpenCard}
-            onAddCard={onAddCard}
-            onToggleExpand={onToggleColumn}
-            onDeleteColumn={handleDeleteColumn}
-          />
-        ))}
-      </main>
+    <>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={() => setActiveCard(null)}
+      >
+        <main className="board">
+          {board.columns.map((column) => (
+            <Column
+              key={column.id}
+              column={column}
+              isDone={column.statusCode === DONE_STATUS}
+              expanded={expandedColumns.has(column.id)}
+              onOpenCard={onOpenCard}
+              onAddCard={onAddCard}
+              onToggleExpand={onToggleColumn}
+              onRenameColumn={setRenaming}
+              onDeleteColumn={handleDeleteColumn}
+            />
+          ))}
+        </main>
 
-      <DragOverlay dropAnimation={null}>
-        {activeCard ? (
-          <div className="card card--overlay">
-            <CardView card={activeCard} overlay />
-          </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
+        <DragOverlay dropAnimation={null}>
+          {activeCard ? (
+            <div className="card card--overlay">
+              <CardView card={activeCard} overlay />
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+
+      {renaming && <RenameColumnModal column={renaming} onClose={() => setRenaming(null)} />}
+    </>
   );
 }

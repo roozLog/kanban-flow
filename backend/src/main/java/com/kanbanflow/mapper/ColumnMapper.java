@@ -25,5 +25,7 @@ public interface ColumnMapper {
 
     int countCards(@Param("columnId") long columnId);
 
+    int updateColumnTitle(@Param("columnId") long columnId, @Param("title") String title);
+
     int deleteColumn(@Param("columnId") long columnId);
 }
