@@ -425,6 +425,16 @@ button {
   font-weight: 500;
 }
 
+.card__due--today {
+  background: #fdf0d5;
+  color: #8a5a00;
+}
+
+.card__due--soon {
+  background: #fff7e0;
+  color: #7a6000;
+}
+
 .card__due--overdue {
   background: var(--danger-bg);
   color: var(--danger);

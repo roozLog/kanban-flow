@@ -1,7 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { Card as CardType } from '../types/board';
-import { formatDue, isOverdue } from '../utils/date';
+import { dueUrgency, formatDue } from '../utils/date';
 import { CheckCircleIcon } from './Icons';
 
 interface CardViewProps {
@@ -13,7 +13,7 @@ interface CardViewProps {
 
 /** 카드의 생김새만 담당 (드래그 로직은 SortableCard가 감싼다) */
 export function CardView({ card, done, overlay, onOpen }: CardViewProps) {
-  const overdue = card.dueDate !== null && !done && isOverdue(card.dueDate);
+  const urgency = card.dueDate !== null && !done ? dueUrgency(card.dueDate) : 'normal';
 
   return (
     <>
@@ -34,7 +34,7 @@ export function CardView({ card, done, overlay, onOpen }: CardViewProps) {
       </div>
       {card.description && !done && <p className="card__desc">{card.description}</p>}
       {card.dueDate && !done && (
-        <span className={`card__due${overdue ? ' card__due--overdue' : ''}`}>
+        <span className={`card__due${urgency !== 'normal' ? ` card__due--${urgency}` : ''}`}>
           {formatDue(card.dueDate)}
         </span>
       )}
